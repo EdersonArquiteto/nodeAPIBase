@@ -4,17 +4,30 @@ const { ensureDatabase } = require('./config/database');
 
 const PORT = process.env.PORT || 3000;
 
+async function waitForDatabase(maxRetries = 30, delay = 2000) {
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      await sequelize.authenticate();
+      console.log('✅ Conexão com banco de dados estabelecida');
+      return true;
+    } catch (err) {
+      console.log(`⏳ Tentativa ${i + 1}/${maxRetries} - Aguardando banco de dados...`);
+      if (i === maxRetries - 1) throw err;
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+}
+
 async function start() {
   try {
     // Criar banco se não existir
     await ensureDatabase();
     
-    // Conectar ao banco
-    await sequelize.authenticate();
-    console.log('✅ Conexão com banco de dados estabelecida');
+    // Aguardar e conectar ao banco com retry
+    await waitForDatabase();
     
     // Sincronizar modelos (criar/atualizar tabelas)
-    await sequelize.sync({ alter: true });
+    await sequelize.sync({ force: false });
     console.log('✅ Modelos sincronizados com banco de dados');
     
     // Criar usuário admin se não existir

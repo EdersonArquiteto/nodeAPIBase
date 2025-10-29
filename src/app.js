@@ -14,7 +14,8 @@ app.use(helmet());
 // Configuração CORS
 const corsOptions = {
   origin: [
-    'http://localhost:4200', // Angular dev
+    'http://localhost:4200', // Angular dev padrão
+    'http://localhost:51930', // Angular dev (porta atual)
     'http://localhost:3000', // React dev
     'https://estoquedescomplicado.theoneapps.com.br' // Produção
   ],
@@ -40,6 +41,11 @@ app.use('/api', routes);
 
 // Tratamento global de erros
 app.use((err, req, res, next) => {
+  // Se a resposta já foi enviada, não fazer nada
+  if (res.headersSent) {
+    return next(err);
+  }
+  
   const status = err.status || 500;
   const message = err.message || 'Internal Server Error';
   
