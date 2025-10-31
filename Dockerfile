@@ -1,4 +1,7 @@
-FROM node:18-alpine
+FROM ghcr.io/puppeteer/puppeteer:21.5.2
+
+# Definir variáveis de ambiente para Puppeteer
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 
 # Definir diretório de trabalho
 WORKDIR /app
